@@ -1,71 +1,16 @@
-# nova
+# React + Vite
 
-Учебный магазин электроники на React, JavaScript, Vite, Tailwind CSS v4, React Router и Lucide. Реализован в существующей структуре проекта без backend, базы данных, авторизации и платежей.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## Запуск
+Currently, two official plugins are available:
 
-Требуется Node.js, поддерживаемый установленной версией Vite (проверено на Node 24).
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-```sh
-npm ci
-npm run dev
-```
+## React Compiler
 
-## Проверки
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-```sh
-npm run build
-npm run lint
-node --test tests/store.test.mjs
-```
+## Expanding the ESLint configuration
 
-Дополнительный браузерный сценарий использует Playwright как временный инструмент разработки, не как зависимость приложения:
-
-```sh
-npm install --no-save --package-lock=false @playwright/test
-npx playwright install chromium
-npm run dev -- --host 127.0.0.1
-# В другом терминале:
-node tests/browser-check.mjs
-```
-
-При необходимости задайте TEST_BASE_URL и PLAYWRIGHT_EXECUTABLE_PATH. Снимки создаются в tests/ и исключены из Git. После временной установки npm ci восстанавливает зависимости строго по lock-файлу.
-
-## Возможности
-
-- Главная: hero, популярные товары, категории, преимущества, информация о nova.
-- /catalog и /catalog/:category: поиск, фильтры по категории, бренду, диапазону цены и наличию, четыре варианта сортировки. Параметры сохраняются в URL.
-- /product/:id: описание, характеристики, наличие, избранное, корзина, похожие товары.
-- /cart: количество от 1 до 99, удаление, расчёт суммы.
-- /favorites: сохранённые товары.
-- /checkout: проверка имени, телефона, email, адреса; демоподтверждение и очистка корзины.
-- /about: информация, доставка и помощь. Неизвестные маршруты и товары показывают 404.
-
-CartProvider — единый источник состояния. В localStorage записываются только идентификаторы и количество товаров (nova.cart), а также идентификаторы избранного (nova.favorites). Повреждённые и устаревшие записи проверяются при чтении. Если хранилище недоступно, магазин работает в пределах сессии.
-
-Контактные данные живут только в памяти формы, не отправляются и не сохраняются. Доставка бесплатна только в рамках учебного расчёта. Каталог демонстрационный; цены, рейтинги, наличие и характеристики не являются коммерческим предложением.
-
-## Структура
-
-- src/components — общая раскладка, карточки, сетка, пустые состояния.
-- src/pages — существующие страницы и добавленная страница избранного.
-- src/context — общее состояние корзины и избранного.
-- src/hooks — чтение каталога и localStorage.
-- src/data/products.json — 10 товаров, пять категорий.
-- src/services и src/utils — доступ к данным, фильтрация, сортировка, форматирование, валидация.
-- src/index.css — адаптивное оформление с Tailwind v4.
-
-## Размещение на Vercel
-
-Импортируйте существующий репозиторий в Vercel, выберите Vite, команду сборки npm run build и каталог dist. В vercel.json уже добавлен возврат index.html для маршрутов React Router — прямые ссылки на каталог, товар и другие страницы будут обрабатываться приложением. Переменные окружения и серверные функции не нужны. Публикация из этого рабочего сеанса не выполнялась.
-
-Настройка соответствует документации: https://vercel.com/docs/frameworks/frontend/vite#using-vite-to-make-spas
-
-## Визуальный ориентир и изображения
-
-Сохранены существующие изображения iPhone и Samsung, шрифты Manrope/Unbounded и палитра #F4F4EF, #171914, #6B8E23. Шрифты загружаются через Google Fonts, при отсутствии сети используется sans-serif. Изображения товаров хранятся локально.
-
-Макет: https://www.figma.com/make/WGx1GmYBQFu45c9Tj7gm6z/
-Подключённый инструмент Figma вернул ссылки на исходники Make, но чтение ресурсов недоступно, а создание снимков Make не поддерживается. Поэтому точное соответствие макету не подтверждено. Текущая реализация следует письменным требованиям и существующим стилям проекта.
-
-Дополнительные фотографии устройств загружены с официального сайта Apple и хранятся в public/images/products. Источники перечислены в public/images/sources.json. Исходные фотографии iPhone и Samsung сохранены. ProductImage показывает доступное текстовое состояние при отсутствии файла или ошибке загрузки, не подменяя товар случайной фотографией.
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
