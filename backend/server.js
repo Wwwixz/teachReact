@@ -4,6 +4,44 @@ import products from '../src/data/products.json' with { type: 'json' };
 
 const app = Fastify({ logger: true });
 
+// JSON schema
+const productQuerySchema = {
+    type: 'object',
+    properties: {
+        brand: {
+            type: "string"
+        },
+        search: {
+            type: "string"
+        },
+        category: {
+            type: "string"
+        },
+        minPrice: {
+            type: "number",
+            minimum: 0
+        },
+        maxPrice: {
+            type: "number",
+            minimum: 0
+        },
+        sort: {
+            type: "string",
+            enum: ["price_asc", "price_desc", "rating_asc", "rating_desc"]
+        }
+    }
+}
+
+const productParamsSchema = {
+    type: "object",
+    properties: {
+        id: {
+            type: "integer",
+            minimum: 1
+        }
+    },
+    required: ['id']
+}
 
 app.get('/api/status', async (request, reply) => {
     return {
@@ -12,20 +50,17 @@ app.get('/api/status', async (request, reply) => {
     }
 })
 
-app.get('/api/products', async (request, reply) => {
+app.get('/api/products', {
+    schema: {
+        querystring: productQuerySchema
+    }
+}, async (request, reply) => {
     const brand = request.query.brand;
     const search = request.query.search;
     const category = request.query.category;
-    const rawMaxPrice = request.query.maxPrice;
-    const rawMinPrice = request.query.minPrice;
+    const maxPrice = request.query.maxPrice;
+    const minPrice = request.query.minPrice;
     const sort = request.query.sort;
-
-    const maxPrice = rawMaxPrice !== undefined
-        ? Number(rawMaxPrice)
-        : undefined;
-    const minPrice = rawMinPrice !== undefined
-        ? Number(rawMinPrice)
-        : undefined;
 
     let result = products;
 
@@ -43,33 +78,6 @@ app.get('/api/products', async (request, reply) => {
         result = result.filter(
             p => p.category.toLowerCase() === category.toLowerCase()
         );
-    }
-
-    // Проверка на корректность цены
-    if (rawMaxPrice !== undefined) {
-        if (
-            typeof rawMaxPrice !== 'string' ||
-            !Number.isFinite(maxPrice) || 
-            maxPrice < 0 || 
-            rawMaxPrice.trim() === ''
-        ) {
-            return reply.code(400).send({
-                error: "Некорректная максимальная цена"
-            })
-        }
-    }
-
-    if (rawMinPrice !== undefined) {
-        if (
-            typeof rawMinPrice !== 'string' ||
-            !Number.isFinite(minPrice) || 
-            minPrice < 0|| 
-            rawMinPrice.trim() === ''
-        ) {
-            return reply.code(400).send({
-                error: "Некорректная минимальная цена"
-            })
-        }
     }
 
     // Проверка диапащзона
@@ -108,9 +116,14 @@ app.get('/api/products', async (request, reply) => {
     return result;
 })
 
-app.get('/api/products/:id', async (request, reply) => {
-    const id = Number(request.params.id);
+app.get('/api/products/:id', { 
+    schema: {
+        params: productParamsSchema
+    }
+}, async (request, reply) => {
+    const id = request.params.id;
     const product = products.find(p => p.id === id);
+    
     if (!product) {
         return reply.code(404).send({
             error: 'Продукт не найден',
