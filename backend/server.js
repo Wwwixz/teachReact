@@ -1,9 +1,7 @@
-import Fastify from 'fastify';
-import productRoutes from './routes/products.routes.js';
+import {buildApp} from './app.js';
 
 
-const app = Fastify({ logger: true });
-await app.register(productRoutes)
+const app = buildApp();
 
 
 try {
