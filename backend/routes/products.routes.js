@@ -1,5 +1,5 @@
 import {productQuerySchema, productParamsSchema} from '../schemas/products.schema.js';
-import { getProductById, getProducts, } from '../services/products.service.js';
+import {getProductsController, getProductByIdController} from '../controllers/products.controller.js';
 
 
 export default async function productRoutes(app) {
@@ -16,37 +16,13 @@ export default async function productRoutes(app) {
     schema: {
         querystring: productQuerySchema
     }
-}, async (request, reply) => {
-    const { minPrice, maxPrice } = request.query;
-
-    if (
-        minPrice !== undefined &&
-        maxPrice !== undefined &&
-        minPrice > maxPrice
-    ) {
-        return reply.code(400).send({
-            error: 'Минимальная цена не может быть больше максимальной'
-        });
-    }
-
-    return getProducts(request.query);
-})
+    }, getProductsController);
+    
 
     app.get('/api/products/:id', { 
         schema: {
             params: productParamsSchema
         }
-    }, async (request, reply) => {
-        const id = request.params.id;
-        const product = getProductById(id);
-        
-        if (!product) {
-            return reply.code(404).send({
-                error: 'Продукт не найден',
-            })
-        }
-        
-        return product;
-    })
+    }, getProductByIdController);
 }
 
